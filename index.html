@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chemistry Unfair Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom game show, loud but legible on a projector
+   IDEA a TV quiz-show set: lit board, gold numerals, stage-light overlays
+   PICTURE the board itself, full width, tiles numbered 1–4 under punny category headers
+   COLOUR deep navy ground, gold lettering, green/red for right/wrong, ember tiles in Round 2
+   TYPE Bungee display + Archivo text
+   LAYOUT laptop: top bar, scoreboard strip, board filling the rest; phone: stacked, board scrolls inside its frame */
+:root{color-scheme:dark;--bg:#081131;--bg2:#0d1a47;--panel:#12215a;--line:#2b3f86;--gold:#f6c744;--gold2:#ffe39a;--ink:#f4f6ff;--muted:#a9b5e0;--good:#27c26c;--bad:#ff4f61;--warm1:#7b1d12;--warm2:#d9531e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% -10%,#1b2f7a 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+input{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.disp{font-family:Bungee,Archivo,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700;transition:transform .08s,background .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.gold{background:linear-gradient(#ffd967,#e8a91c);color:#2a1a00;border-color:#ffe9a8}
+.btn.gold:hover:not(:disabled){filter:brightness(1.07)}
+.btn.big{font-size:20px;padding:14px 28px;border-radius:14px}
+.btn.ghost{background:transparent}
+.btn.red{background:#5a1420;border-color:#a32c3c}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hero{padding-block:clamp(28px,5vw,56px) 12px}
+.hero .ed{color:var(--gold2);font-weight:800;margin:0 0 6px;font-size:17px}
+.hero h1{font-size:clamp(40px,7vw,80px);color:var(--gold);text-shadow:0 3px 0 #8a5a00,0 0 30px rgba(246,199,68,.35)}
+.hero .sub{color:var(--muted);max-width:60ch;margin:12px 0 0;font-size:17px}
+.setupgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:18px 48px}
+.setupgrid .wide{grid-column:1/-1}
+.panel h2{font-size:22px;color:var(--gold2);margin-bottom:14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.mode{text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.mode b{font-family:Bungee,sans-serif;font-weight:400;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+.mode span{color:var(--muted);font-size:14px;line-height:1.35}
+.mode.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,199,68,.25) inset}
+.stepper{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.stepper .n{font-family:Bungee,sans-serif;font-size:28px;color:var(--gold);width:1.6em;text-align:center}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.names input,.tname{background:#0a1640;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 12px;font-size:16px;width:100%}
+.names input:focus,.tname:focus{outline:2px solid var(--gold);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#0a1640;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;min-height:40px}
+.chip.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.chip small{opacity:.75;font-weight:400}
+.lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lineup h3{font-size:16px;color:var(--gold);margin-bottom:8px}
+.lineup ul{margin:0;padding-left:18px;color:var(--ink)}
+.lineup li{margin-bottom:4px}
+.lineup li small{color:var(--muted)}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+.startrow{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.brand{font-family:Bungee,sans-serif;color:var(--gold);font-size:22px;margin-right:auto;white-space:nowrap}
+.rchip{border:1.5px solid var(--gold);color:var(--gold2);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ibtn{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.ibtn svg{width:22px;height:22px}
+.ibtn.off{opacity:.45}
+.ibtn.off svg .wave{display:none}
+input[type=range]{accent-color:var(--gold);width:110px}
+.banner{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,#5b3d00,#a07000,#5b3d00);color:#fff6d6;border-radius:12px;padding:8px 14px;font-weight:800;margin-bottom:10px;text-align:center}
+.banner .disp{font-size:18px;color:#fff}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.team{border:2px solid var(--line);background:var(--bg2);border-radius:14px;padding:8px 10px 10px;position:relative}
+.team.turn{border-color:var(--gold);box-shadow:0 0 18px rgba(246,199,68,.35)}
+.team .tname{background:transparent;border-color:transparent;padding:2px 4px;font-weight:700}
+.team .tname:hover{border-color:var(--line)}
+.team .sc{font-family:Bungee,sans-serif;font-size:34px;line-height:1;padding:2px 4px;font-variant-numeric:tabular-nums}
+.team .meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:13px;padding:0 4px}
+.team .up{color:var(--gold);font-weight:800}
+.team.bump .sc{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.25);color:var(--gold)}}
+.boardwrap{overflow-x:auto;padding-bottom:24px}
+.board{display:grid;grid-template-columns:repeat(var(--cols),minmax(110px,1fr));gap:10px}
+.cathead{background:linear-gradient(#1a2d78,#10205a);border:2px solid #3450a8;border-radius:12px;padding:10px 8px;min-height:84px;display:grid;place-items:center;text-align:center;font-family:Bungee,sans-serif;font-size:clamp(13px,1.35vw,18px);line-height:1.15;color:#fff}
+.tile{position:relative;border:2px solid #3555b6;border-radius:12px;background:radial-gradient(ellipse at 50% 20%,#2648b8,#132a7a 70%);min-height:clamp(70px,11vh,120px);font-family:Bungee,sans-serif;font-size:clamp(30px,4vw,52px);color:var(--gold);text-shadow:0 3px 0 #6b4500;transition:transform .1s,filter .15s}
+.tile:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.15)}
+.tile:disabled{background:#0b1640;border-color:#1c2b63;color:transparent;text-shadow:none}
+.r2 .cathead{background:linear-gradient(#7a2a12,#4a1409);border-color:#c25a24}
+.r2 .tile{background:radial-gradient(ellipse at 50% 20%,var(--warm2),var(--warm1) 72%);border-color:#f08a3c;color:#ffe9b0;text-shadow:0 3px 0 #4a1000}
+.r2 .tile:disabled{background:#1d0f12;border-color:#3b1d1d}
+.sign{position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:Archivo,sans-serif;font-weight:800;font-size:22px;line-height:1;text-shadow:none}
+.sign.p{background:var(--good);color:#04260f}
+.sign.m{background:var(--bad);color:#3a0008}
+.endbtn.arm{background:#a32c3c;border-color:#ff8a96}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(3,7,24,.88);backdrop-filter:blur(4px);display:grid;place-items:center;padding:max(3vh,12px) max(3vw,12px);overflow-y:auto}
+.qpanel{width:min(1100px,100%);background:linear-gradient(180deg,#14256a,#0b1645);border:2px solid #3a57b8;border-radius:22px;padding:clamp(16px,3vw,34px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.qhead .cat{font-family:Bungee,sans-serif;color:var(--gold);font-size:18px}
+.tag{border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.tag.calc{border-color:#4fc3ff;color:#9fdcff}
+.prompt{font-size:clamp(22px,2.9vw,38px);line-height:1.25;font-weight:600;margin:6px 0 18px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ch{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid #3a57b8;background:#0f1d55;border-radius:14px;padding:12px 16px;min-height:64px;font-size:clamp(17px,1.8vw,24px);font-weight:600}
+.ch .lt{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--gold);color:#2a1a00;font-family:Bungee,sans-serif;font-size:20px}
+.ch:hover:not(:disabled){border-color:var(--gold)}
+.ch.wrong{border-color:var(--bad);background:#3a0d18;opacity:.75}
+.ch.wrong .lt{background:var(--bad);color:#fff}
+.ch.right{border-color:var(--good);background:#0c3a24;box-shadow:0 0 22px rgba(39,194,108,.45)}
+.ch.right .lt{background:var(--good);color:#04260f}
+.ch.static{cursor:default}
+.qfoot{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.who{font-size:20px;font-weight:700}
+.who b{color:var(--gold)}
+.clock{font-family:Bungee,sans-serif;font-size:44px;line-height:1;color:var(--gold);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad);animation:pulse 1s infinite}
+.clock.read{color:var(--muted);font-size:28px}
+@keyframes pulse{50%{opacity:.55}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:18px;margin:0}
+.msg.good{color:#7ff0ad}.msg.bad{color:#ff98a3}
+.pick{margin-top:16px;padding:16px;border:2px dashed var(--gold);border-radius:16px;background:rgba(246,199,68,.06)}
+.pick h3{font-size:20px;color:var(--gold);margin-bottom:10px}
+.pick .acts .btn{font-size:18px}
+.pts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px}
+.pts .big{font-family:Bungee,sans-serif;font-size:clamp(56px,8vw,96px);line-height:1;animation:pop .5s}
+.pts .big.p{color:var(--good)}.pts .big.m{color:var(--bad)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}}
+.expl{color:var(--muted);font-size:17px;margin:12px 0 0}
+.stagecard{text-align:center;max-width:900px;width:100%}
+.stagecard h2{font-size:clamp(40px,7vw,88px);color:var(--gold);text-shadow:0 4px 0 #6b4500;animation:pop .6s}
+.stagecard .kick{font-size:20px;color:var(--gold2);font-weight:800;margin:0 0 10px}
+.stagecard p{font-size:19px}
+.cond{font-family:Bungee,sans-serif;font-size:clamp(34px,6vw,72px);color:#fff;margin:14px 0;animation:pop .6s}
+.mystery{font-family:Bungee,sans-serif;font-size:clamp(60px,10vw,120px);color:var(--gold);opacity:.9}
+.changes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;margin:18px 0}
+.changes div{background:rgba(217,83,30,.15);border:1.5px solid #d9531e;border-radius:12px;padding:12px 14px;font-size:16px}
+.changes b{display:block;color:#ffb27a;margin-bottom:2px}
+.scroll{overflow-x:auto}
+.stand{width:100%;border-collapse:collapse;margin:16px 0;font-size:18px}
+.stand th{color:var(--muted);font-weight:600;font-size:14px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.stand td{padding:8px;border-bottom:1px solid rgba(43,63,134,.5);text-align:left}
+.stand td.n{font-family:Bungee,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stand tr.win td{color:var(--gold)}
+.center{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.final{padding-block:8px 40px}
+.fcard{text-align:center;padding:clamp(18px,4vw,40px)}
+.fcard .kick{font-family:Bungee,sans-serif;color:var(--gold2);font-size:20px}
+.fcard .topic{font-family:Bungee,sans-serif;font-size:clamp(32px,5vw,60px);color:#fff;margin:12px 0}
+.cap{display:inline-block;border:2px solid var(--gold);border-radius:14px;padding:8px 18px;font-size:20px;font-weight:800;color:var(--gold2);margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 22px;text-align:left}
+.steps div{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.steps b{font-family:Bungee,sans-serif;font-weight:400;color:var(--gold);font-size:18px;display:block;margin-bottom:4px}
+.frow{display:grid;grid-template-columns:minmax(120px,1.2fr) 110px auto auto minmax(90px,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.frow input{background:#0a1640;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;width:100%;font-size:16px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#0a1640;padding:8px 12px;min-width:44px;min-height:40px;font-weight:800}
+.seg button.on.r{background:var(--good);color:#04260f}
+.seg button.on.w{background:var(--bad);color:#fff}
+.seg button.on.s{background:var(--gold);color:#2a1a00}
+.out{font-weight:800;text-align:right;white-space:nowrap}
+.coin{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2b8,#e3a81c 60%,#9a6a00);color:#3a2500;font-weight:900;font-size:22px}
+.coin.spin{animation:flip .25s linear infinite}
+@keyframes flip{50%{transform:scaleX(.08)}}
+.errs{color:#ff98a3;font-weight:700;margin:10px 0 0}
+.pwrap{max-width:900px}
+.pgroup{margin-bottom:16px}
+.pgroup h3{font-size:15px;color:var(--gold);margin-bottom:8px}
+.prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.count{font-weight:800;color:var(--gold2)}
+.bar{height:10px;background:#0a1640;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e8a91c,#ffd967);transition:width .3s}
+.pq .prompt{font-size:clamp(20px,3.4vw,30px)}
+.pq .choices{grid-template-columns:1fr}
+.missed{padding-left:20px}
+.missed li{margin-bottom:10px}
+.missed small{color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
+.toggle input{width:20px;height:20px;accent-color:var(--gold)}
+@media(max-width:900px){.lineup{grid-template-columns:1fr}}
+@media(max-width:700px){.choices{grid-template-columns:1fr}.changes{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.frow{grid-template-columns:1fr 1fr;row-gap:8px}.frow .tn{grid-column:1/-1}.out{text-align:left}.brand{font-size:18px}.clock{font-size:36px}input[type=range]{width:80px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="setup" class="screen"></main>
+<main id="game" class="screen" hidden>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">The Unfair Game</div>
+      <span class="rchip" id="rchip">Round 1</span>
+      <div class="ctrls">
+        <button class="ibtn" id="sndBtn" data-act="toggleSound" title="Sound on/off" aria-label="Sound on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+        <button class="ibtn" id="musBtn" data-act="toggleMusic" title="Final Round music on/off" aria-label="Music on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="wave" d="M3 3l0 0"/></svg></button>
+        <input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume">
+        <button class="btn sm endbtn" id="endBtn" data-act="endEarly">End game early</button>
+      </div>
+    </div>
+    <div id="banner"></div>
+    <div id="scores" class="scores"></div>
+    <div id="stage"></div>
+  </div>
+</main>
+<main id="practice" class="screen" hidden></main>
+<div id="qmodal" class="ov" hidden></div>
+<div id="ov" class="ov" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const LT='ABCD';
+const fmt=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+
+/* ================= QUESTION BANK =================
+   Q(prompt, [correct, wrong, wrong, wrong], explanation, calc)
+   Order inside each category: Level 1 x3, Level 2 x3, Level 3 x3, Level 4 x3. */
+const Q=(p,a,e,c)=>({p,a,e,c:!!c});
+const CATS=[
+{name:"Safety Dance",short:"Lab safety",round:1,q:[
+Q("A chemical splashes into your eyes. What should you do first?",["Rinse at the eyewash station for at least 15 minutes","Rub your eyes until it stops stinging","Wait a few minutes to see if it hurts","Finish the lab, then tell the teacher"],"Flush immediately and keep flushing for 15 minutes; every second of contact matters."),
+Q("When should safety goggles be worn in the lab?",["The whole time chemicals, heat or glassware are out","Only while heating something","Only when the teacher is watching","Only when using acids"],"Splashes and breakage can happen at any moment, not just during the risky-looking step."),
+Q("What does a Safety Data Sheet (SDS) tell you about a chemical?",["Its hazards, safe handling and first aid","Its price per gram","The steps of today's lab procedure","Only its expiration date"],"An SDS is the reference for how dangerous a chemical is and what to do if something goes wrong."),
+Q("When diluting a concentrated acid, which order is correct?",["Add the acid slowly to the water","Add the water to the acid","Pour both in at the same time","The order doesn't matter"],"Adding acid to water lets the larger volume of water absorb the heat. 'Do what you oughta, add acid to water.'"),
+Q("How should you smell a chemical in the lab?",["Waft the vapors toward your nose with your hand","Sniff directly from the container","Hold it under your nose and inhale deeply","Taste a tiny bit instead"],"Wafting brings only a small, diluted amount of vapor to your nose."),
+Q("Your lab partner's sleeve catches fire. What is the best response?",["Stop, drop and roll, or smother it with a fire blanket","Run to the hallway for help","Fan the flames to cool them","Splash the nearest liquid on it"],"Smothering cuts off oxygen. Running feeds the fire, and an unknown liquid may be flammable."),
+Q("When heating a liquid in a test tube, the open end should point:",["Away from yourself and everyone else","Toward your lab partner","Toward yourself so you can watch","Straight down at the flame"],"Hot liquid can bump and shoot out of the tube, so aim it where no one is standing."),
+Q("A GHS pictogram shows a flame above a circle. This chemical is a(n):",["Oxidizer","Flammable liquid","Explosive","Corrosive"],"Flame-over-circle means oxidizer: it can feed a fire. A plain flame means flammable."),
+Q("A GHS pictogram shows liquid eating into a hand and a metal bar. The chemical is:",["Corrosive","Toxic","Flammable","An environmental hazard"],"That symbol means it destroys skin and metal: corrosive, like strong acids and bases."),
+Q("What should you do with leftover reagent after the lab?",["Dispose of it the way the teacher directs, never back into the stock bottle","Pour it back into the stock bottle to save it","Always pour it down the sink","Leave it on the bench for the next class"],"Returning reagent can contaminate the whole stock bottle; disposal depends on the chemical."),
+Q("Why shouldn't you heat a cracked or chipped beaker?",["Uneven heating stress can make it shatter","It changes the products of the reaction","It makes your measurements less precise","It conducts heat too slowly to boil anything"],"A crack is a weak point, and heating expands the glass unevenly until it breaks."),
+Q("An NFPA diamond has a 4 in its red section. That means the substance is:",["Extremely flammable","Extremely reactive","A severe health hazard","Not hazardous"],"Red is the flammability section, and 4 is the most severe rating on the 0–4 scale.")]},
+
+{name:"Significant Others",short:"Sig figs & scientific notation",round:1,q:[
+Q("How many significant figures are in 2.50?",["3","2","1","4"],"Trailing zeros after a decimal point are significant: 2, 5 and 0."),
+Q("Write 4,500 in scientific notation.",["4.5 × 10³","45 × 10²","4.5 × 10⁻³","0.45 × 10⁴"],"Move the decimal 3 places left to get a number from 1 to 10: 4.5 × 10³."),
+Q("Leading zeros, like the zeros in 0.0034, are:",["Never significant","Always significant","Significant only if there's a decimal","Significant if there are more than two"],"Leading zeros only hold the decimal's place; they don't show measured precision."),
+Q("How many significant figures are in 0.00720?",["3","5","2","6"],"Leading zeros don't count; 7, 2 and the trailing 0 after the decimal do."),
+Q("Write 0.000608 in scientific notation.",["6.08 × 10⁻⁴","6.08 × 10⁴","60.8 × 10⁻⁵","6.08 × 10⁻³"],"Move the decimal 4 places right to get 6.08, so the exponent is −4."),
+Q("How many significant figures are in 1,005?",["4","2","3","1"],"Zeros trapped between nonzero digits are always significant."),
+Q("Add 12.11 + 18.0 + 1.013 and round to the correct significant figures.",["31.1","31.123","31.12","31"],"The sum is 31.123. Addition keeps the fewest decimal places (18.0 has one), so 31.1.",1),
+Q("Multiply 4.56 × 1.4 and round to the correct significant figures.",["6.4","6.38","6.384","6"],"The product is 6.384. Multiplication keeps the fewest sig figs (1.4 has two), so 6.4.",1),
+Q("(3.0 × 10⁴) × (2.0 × 10³) = ?",["6.0 × 10⁷","6.0 × 10¹²","5.0 × 10⁷","6.0 × 10¹"],"Multiply the coefficients (3.0 × 2.0 = 6.0) and add the exponents (4 + 3 = 7).",1),
+Q("(8.4 × 10⁻³) ÷ (2.1 × 10⁵) = ?",["4.0 × 10⁻⁸","4.0 × 10²","4.0 × 10⁸","0.25 × 10⁻⁸"],"Divide the coefficients (8.4 ÷ 2.1 = 4.0) and subtract the exponents (−3 − 5 = −8).",1),
+Q("A block has a mass of 15.62 g and a volume of 3.2 cm³. What is its density with correct sig figs?",["4.9 g/cm³","4.88 g/cm³","4.881 g/cm³","5 g/cm³"],"15.62 ÷ 3.2 = 4.88125. The volume has 2 sig figs, so the answer gets 2: 4.9 g/cm³.",1),
+Q("Which measurement has the MOST significant figures?",["0.002030 g","3.0 × 10⁴ g","1200 g","0.0450 g"],"0.002030 has four (2, 0, 3, 0). The others have two, two and three.")]},
+
+{name:"Isotope You Know This",short:"Atomic structure",round:1,q:[
+Q("Which subatomic particle has a positive charge?",["Proton","Neutron","Electron","Photon"],"Protons are +1, electrons are −1, and neutrons have no charge."),
+Q("An element's atomic number equals its number of:",["Protons","Neutrons","Protons plus neutrons","Energy levels"],"The proton count defines the element; protons plus neutrons is the mass number."),
+Q("Where is most of an atom's mass located?",["In the nucleus","In the electron cloud","Spread evenly through the atom","In the valence electrons"],"Protons and neutrons are each about 1,836 times heavier than an electron, and both sit in the nucleus."),
+Q("How many neutrons are in carbon-14? (Carbon's atomic number is 6.)",["8","6","14","20"],"Neutrons = mass number − atomic number = 14 − 6 = 8."),
+Q("Isotopes of the same element have different numbers of:",["Neutrons","Protons","Electrons in the neutral atom","Atomic number"],"Same protons means same element; isotopes differ only in neutrons, so their masses differ."),
+Q("A neutral atom has 17 protons and 18 neutrons. What is its mass number?",["35","17","18","1"],"Mass number = protons + neutrons = 17 + 18 = 35. This is chlorine-35."),
+Q("How many electrons does an Fe³⁺ ion have? (Iron's atomic number is 26.)",["23","26","29","3"],"A 3+ charge means it lost 3 electrons: 26 − 3 = 23."),
+Q("How many protons, neutrons and electrons are in a chloride ion, ³⁵Cl⁻? (Z = 17)",["17 p, 18 n, 18 e⁻","17 p, 18 n, 17 e⁻","17 p, 18 n, 16 e⁻","18 p, 17 n, 18 e⁻"],"17 protons; 35 − 17 = 18 neutrons; a 1− charge adds one electron, so 18."),
+Q("An element is 75% mass-35 atoms and 25% mass-37 atoms. What is its average atomic mass?",["35.5 amu","36.0 amu","35.0 amu","72.0 amu"],"(0.75 × 35) + (0.25 × 37) = 26.25 + 9.25 = 35.5 amu.",1),
+Q("Copper is 69.2% Cu-63 (62.93 amu) and 30.8% Cu-65 (64.93 amu). What is its average atomic mass?",["63.55 amu","63.93 amu","64.33 amu","63.00 amu"],"(0.692 × 62.93) + (0.308 × 64.93) = 43.55 + 20.00 = 63.55 amu.",1),
+Q("A particle has 16 protons, 16 neutrons and 18 electrons. What is it?",["A sulfur-32 ion, S²⁻","An argon-32 atom","A sulfur-32 ion, S²⁺","A sulfur-34 ion, S²⁻"],"16 protons makes it sulfur; mass = 16 + 16 = 32; two extra electrons give a 2− charge."),
+Q("Which pair are isotopes of each other?",["Carbon-12 and carbon-13","Carbon-14 and nitrogen-14","O₂ and O₃","Na and Na⁺"],"Isotopes share a proton count but differ in neutrons. C-14 and N-14 are different elements.")]},
+
+{name:"Model Behavior",short:"Atomic models",round:1,q:[
+Q("Who proposed in the early 1800s that all matter is made of tiny, indivisible atoms?",["John Dalton","J.J. Thomson","Ernest Rutherford","Niels Bohr"],"Dalton's atomic theory pictured atoms as solid, indivisible spheres."),
+Q("J.J. Thomson's cathode ray experiment discovered the:",["Electron","Proton","Neutron","Nucleus"],"The beam bent toward a positive plate, showing tiny negative particles inside atoms."),
+Q("Thomson's 'plum pudding' model pictured the atom as:",["Electrons scattered through a ball of positive charge","A tiny dense nucleus with orbiting electrons","Electrons in fixed circular orbits","A solid sphere with no parts"],"Negative 'plums' sat in a spread-out positive 'pudding'; there was no nucleus yet."),
+Q("Rutherford's gold foil experiment showed that atoms have:",["A small, dense, positive nucleus","Electrons in fixed energy levels","No empty space at all","Neutrons in the nucleus"],"A few alpha particles bounced back sharply, so the positive charge must be packed into a tiny center."),
+Q("In the gold foil experiment, most alpha particles:",["Passed straight through the foil","Bounced straight back","Were absorbed by the gold","Turned into electrons"],"Most went straight through, showing that an atom is mostly empty space."),
+Q("Bohr's model added the idea that electrons:",["Travel in fixed energy levels around the nucleus","Sit inside a positive pudding","Live inside the nucleus","Can have any energy at all"],"Bohr said electrons orbit only at specific energies, which explained hydrogen's line spectrum."),
+Q("Which order of atomic models is correct?",["Dalton → Thomson → Rutherford → Bohr → quantum","Thomson → Dalton → Rutherford → Bohr → quantum","Dalton → Rutherford → Thomson → Bohr → quantum","Dalton → Thomson → Bohr → Rutherford → quantum"],"Solid sphere (1803), plum pudding (1897), nucleus (1911), energy levels (1913), then electron clouds (1920s)."),
+Q("When an electron drops from a higher energy level to a lower one, it:",["Emits a photon of light","Absorbs a photon of light","Leaves the atom","Turns into a proton"],"The energy difference between the levels is released as light."),
+Q("Who discovered the neutron in 1932?",["James Chadwick","Ernest Rutherford","J.J. Thomson","Robert Millikan"],"Chadwick found a neutral particle in the nucleus with about the same mass as a proton."),
+Q("Why does each element give off its own unique bright-line spectrum?",["Its electrons have their own unique set of energy levels","Its nucleus vibrates at a unique speed","It has a unique number of neutrons","Its atoms are a unique color"],"Each element's energy-level gaps are different, so the photons it emits have different energies and colors."),
+Q("In the quantum mechanical model, an orbital is:",["A region where an electron is likely to be found","A fixed circular path the electron follows","Another name for the nucleus","A ring of protons"],"Electron positions are described by probability, not exact paths."),
+Q("Why couldn't the plum pudding model explain the gold foil results?",["A few alpha particles bounced back, which needs concentrated positive charge","Most alpha particles went straight through","Thomson's model had no electrons","Gold atoms are too heavy"],"A spread-out positive charge could never deflect fast alpha particles that sharply; a dense nucleus could.")]},
+
+{name:"Half-Life Crisis",short:"Nuclear chemistry",round:1,q:[
+Q("An alpha particle is the same as a:",["Helium-4 nucleus","Fast-moving electron","High-energy photon","Single neutron"],"An alpha particle is 2 protons and 2 neutrons."),
+Q("Which type of radiation is the most penetrating?",["Gamma rays","Alpha particles","Beta particles","They're all equal"],"Paper stops alpha, aluminum stops beta, but gamma needs thick lead or concrete."),
+Q("Half-life is the time it takes for:",["Half of a radioactive sample to decay","A whole sample to decay","A nucleus to split in half","Radiation to lose half its speed"],"Each half-life, half of the remaining radioactive atoms decay."),
+Q("Splitting a heavy nucleus into smaller nuclei is called:",["Fission","Fusion","Alpha decay","Ionization"],"Fission splits heavy nuclei, as in nuclear power plants. Fusion joins light ones."),
+Q("Where does the Sun's energy come from?",["Nuclear fusion","Nuclear fission","Burning gases","Alpha decay"],"In the Sun's core, hydrogen nuclei fuse into helium and release enormous energy."),
+Q("A 40 g sample has a half-life of 5 days. How much is left after 10 days?",["10 g","20 g","5 g","0 g"],"10 days is 2 half-lives: 40 → 20 → 10 g.",1),
+Q("Uranium-238 undergoes alpha decay. What is the product?",["Thorium-234","Plutonium-242","Uranium-234","Protactinium-238"],"Losing an alpha drops the mass by 4 (238 → 234) and the atomic number by 2 (92 → 90, thorium).",1),
+Q("Carbon-14 undergoes beta decay. What is the product?",["Nitrogen-14","Boron-14","Carbon-13","Carbon-15"],"In beta decay a neutron becomes a proton: atomic number 6 → 7 (nitrogen), mass stays 14."),
+Q("A sample decays from 80 g to 10 g in 24 hours. What is its half-life?",["8 hours","12 hours","3 hours","6 hours"],"80 → 40 → 20 → 10 is 3 half-lives, so 24 ÷ 3 = 8 hours.",1),
+Q("Balance this: uranium-235 + 1 neutron → barium-141 + krypton-92 + ___",["3 neutrons","1 neutron","2 neutrons","An alpha particle"],"Mass in: 235 + 1 = 236. Mass out: 141 + 92 = 233, so 3 neutrons are released. Protons: 92 = 56 + 36.",1),
+Q("Iodine-131 has a half-life of 8 days. What fraction of a sample is left after 32 days?",["1/16","1/4","1/8","1/32"],"32 ÷ 8 = 4 half-lives, and (1/2)⁴ = 1/16.",1),
+Q("Polonium-210 decays into lead-206. What particle was emitted?",["An alpha particle","A beta particle","A gamma ray","A neutron"],"Mass dropped by 4 and atomic number by 2 (84 → 82): that's an alpha particle.",1)]},
+
+{name:"Table Manners",short:"The periodic table",round:1,q:[
+Q("The vertical columns of the periodic table are called:",["Groups or families","Periods","Series","Rows"],"Columns are groups; horizontal rows are periods."),
+Q("Which element is a noble gas?",["Neon","Nitrogen","Sodium","Oxygen"],"Neon is in group 18 with helium, argon, krypton, xenon and radon."),
+Q("Most of the elements on the periodic table are:",["Metals","Nonmetals","Metalloids","Noble gases"],"Everything left of the metalloid staircase, roughly three-quarters of the table, is a metal."),
+Q("The elements in group 1 are called the:",["Alkali metals","Alkaline earth metals","Halogens","Transition metals"],"Lithium, sodium, potassium and the rest of group 1 (not hydrogen) are the alkali metals."),
+Q("Elements in the same group act alike because they have the same number of:",["Valence electrons","Neutrons","Protons","Energy levels"],"Valence electrons control how an atom bonds and reacts."),
+Q("Which element is a halogen?",["Bromine","Barium","Boron","Bismuth"],"Group 17 is the halogens: fluorine, chlorine, bromine, iodine, astatine."),
+Q("Who built the first widely used periodic table by atomic mass, leaving gaps for undiscovered elements?",["Dmitri Mendeleev","Henry Moseley","John Dalton","Marie Curie"],"Mendeleev's gaps correctly predicted elements like gallium and germanium."),
+Q("The modern periodic table is arranged in order of increasing:",["Atomic number","Atomic mass","Number of neutrons","Density"],"Moseley showed atomic number, the proton count, is the true ordering."),
+Q("Which element is a metalloid?",["Silicon","Sulfur","Sodium","Scandium"],"Silicon sits on the staircase with boron, germanium, arsenic, antimony and tellurium."),
+Q("Which element is in period 3, group 16?",["Sulfur","Oxygen","Selenium","Phosphorus"],"Group 16 runs O, S, Se…; the third row is sulfur."),
+Q("Tellurium (127.6 amu) comes before iodine (126.9 amu) on the table. Why?",["Tellurium has the lower atomic number, 52 vs 53","Tellurium is a metal and iodine is not","Iodine is a gas at room temperature","Mendeleev measured the masses wrong"],"The table is ordered by atomic number, so tellurium goes first even though it's heavier."),
+Q("Which element would behave most like calcium in reactions?",["Strontium","Potassium","Scandium","Carbon"],"Strontium is in group 2 with calcium, so it has the same 2 valence electrons.")]},
+
+{name:"Trendsetters",short:"Periodic trends",round:2,q:[
+Q("Going down a group, atomic radius:",["Increases","Decreases","Stays the same","Drops to zero"],"Each row down adds a new energy level, so atoms get bigger."),
+Q("Which element has the highest electronegativity?",["Fluorine","Cesium","Carbon","Iron"],"Fluorine, top right (noble gases aside), pulls shared electrons hardest of any element."),
+Q("Ionization energy is the energy needed to:",["Remove an electron from an atom","Add an electron to an atom","Split the nucleus","Form a covalent bond"],"It measures how tightly an atom holds its outermost electron."),
+Q("Moving left to right across a period, atomic radius generally:",["Decreases","Increases","Stays the same","Doubles"],"More protons pull the same energy level in tighter."),
+Q("Which atom is the largest?",["Cesium","Lithium","Sodium","Potassium"],"All four are in group 1, and cesium is farthest down with the most energy levels."),
+Q("Which element has the highest first ionization energy?",["Helium","Sodium","Carbon","Oxygen"],"Helium's two electrons sit very close to the nucleus with no shielding: the hardest to remove of any element."),
+Q("Why does atomic radius decrease across a period?",["More protons pull the same energy level closer","More energy levels are added","Electrons repel each other more","Extra neutrons squeeze the atom"],"Across a row the nuclear charge rises while shielding barely changes."),
+Q("How does a sodium ion (Na⁺) compare in size with a sodium atom?",["It is smaller","It is larger","It is the same size","It is twice as large"],"Na⁺ loses its only 3rd-level electron, so its outer shell is the smaller 2nd level."),
+Q("How does a chloride ion (Cl⁻) compare in size with a chlorine atom?",["It is larger","It is smaller","It is the same size","It is half the size"],"The extra electron adds repulsion with no extra protons, so the cloud spreads out."),
+Q("Put these in order of increasing atomic radius: Mg, Na, S",["S < Mg < Na","Na < Mg < S","Mg < S < Na","S < Na < Mg"],"All are in period 3; radius shrinks left to right, so sulfur is smallest and sodium largest."),
+Q("Which element has its biggest jump between the 2nd and 3rd ionization energies?",["Magnesium","Sodium","Aluminum","Chlorine"],"Mg has 2 valence electrons; the 3rd must come from a full inner shell, which costs far more."),
+Q("Why does ionization energy decrease going down a group?",["Valence electrons are farther out and more shielded","There are fewer protons","The atoms get smaller","Electronegativity increases"],"Distance and inner-shell shielding weaken the nucleus's hold on outer electrons.")]},
+
+{name:"Name That Compound",short:"Ionic & covalent formulas and naming",round:2,q:[
+Q("What is the name of NaCl?",["Sodium chloride","Sodium chlorine","Sodium chlorate","Monosodium monochloride"],"Ionic compounds name the metal, then the nonmetal with an -ide ending."),
+Q("Ionic bonds form when electrons are:",["Transferred from a metal to a nonmetal","Shared between two nonmetals","Shared in a sea among metal atoms","Destroyed"],"The metal loses electrons and the nonmetal gains them, making oppositely charged ions."),
+Q("Covalent bonds usually form between:",["Two nonmetals","A metal and a nonmetal","Two metals","Noble gas atoms"],"Nonmetals both want electrons, so they share pairs instead of transferring."),
+Q("What is the formula for magnesium chloride?",["MgCl₂","MgCl","Mg₂Cl","Mg₂Cl₃"],"Mg²⁺ needs two Cl⁻ ions to balance its charge."),
+Q("What is the name of CO₂?",["Carbon dioxide","Carbon oxide","Monocarbon dioxide","Carbonate"],"Covalent names use prefixes, but 'mono' is dropped on the first element."),
+Q("What is the name of N₂O₄?",["Dinitrogen tetroxide","Nitrogen oxide","Tetranitrogen dioxide","Nitrous tetroxide"],"Di- for 2 nitrogens, tetr(a)- for 4 oxygens; the 'a' drops before 'oxide'."),
+Q("What is the formula for aluminum oxide?",["Al₂O₃","AlO","Al₃O₂","AlO₃"],"Al³⁺ and O²⁻ balance at 2 × (+3) = 3 × (−2) = 6."),
+Q("What is the formula for calcium nitrate?",["Ca(NO₃)₂","CaNO₃","Ca₂NO₃","Ca(NO₂)₂"],"Ca²⁺ needs two nitrate ions (NO₃⁻); parentheses keep the polyatomic ion together."),
+Q("What is the name of FeCl₃?",["Iron(III) chloride","Iron chloride","Triiron chloride","Iron(II) chloride"],"Three Cl⁻ ions mean iron is 3+, and transition metals show their charge in Roman numerals."),
+Q("What is the name of (NH₄)₂SO₄?",["Ammonium sulfate","Ammonium sulfide","Diammonium sulfite","Nitrogen hydrogen sulfate"],"NH₄⁺ is ammonium and SO₄²⁻ is sulfate. Ionic names don't use prefixes."),
+Q("What is the formula for copper(II) phosphate?",["Cu₃(PO₄)₂","Cu₂(PO₄)₃","CuPO₄","Cu₂PO₄"],"Cu²⁺ and PO₄³⁻ balance at 3 × (+2) = 2 × (−3) = 6."),
+Q("What is the name of Pb(NO₂)₄?",["Lead(IV) nitrite","Lead(II) nitrate","Lead(IV) nitrate","Lead nitrite"],"Four NO₂⁻ ions (nitrite, not nitrate) mean lead must be 4+.")]},
+
+{name:"Dot's All, Folks",short:"Lewis structures",round:2,q:[
+Q("In a Lewis dot structure, the dots stand for:",["Valence electrons","All of the electrons","Protons","Neutrons"],"Only the outer electrons take part in bonding, so only they are drawn."),
+Q("How many valence electrons does an oxygen atom have?",["6","8","2","16"],"Oxygen is in group 16, so it has 6 valence electrons."),
+Q("The octet rule says atoms tend to bond until they have:",["8 valence electrons","8 protons","8 neutrons","8 bonds"],"A full set of 8 outer electrons matches a noble gas's stable arrangement."),
+Q("How many total valence electrons are in a CO₂ molecule?",["16","12","22","18"],"Carbon has 4 and each oxygen has 6: 4 + 6 + 6 = 16."),
+Q("How many lone pairs are on the oxygen atom in H₂O?",["2","1","0","4"],"Oxygen uses 2 of its 6 valence electrons in bonds, leaving 4 electrons, or 2 lone pairs."),
+Q("Which element is stable with only 2 valence electrons?",["Hydrogen","Carbon","Oxygen","Nitrogen"],"Hydrogen only has a first energy level, which is full with 2 electrons (a 'duet')."),
+Q("What kind of bond holds the two atoms of N₂ together?",["A triple bond","A single bond","A double bond","An ionic bond"],"Each N has 5 valence electrons; sharing 3 pairs gives both an octet."),
+Q("How many total valence electrons are in the ammonium ion, NH₄⁺?",["8","9","10","7"],"5 from N + 4 from the H atoms = 9, minus 1 for the positive charge = 8."),
+Q("In the Lewis structure of CO₂, each carbon–oxygen bond is a:",["Double bond","Single bond","Triple bond","Ionic bond"],"O=C=O gives carbon and both oxygens a full octet."),
+Q("Which molecule needs resonance structures to be described correctly?",["O₃ (ozone)","CH₄","H₂O","NH₃"],"Ozone's double bond can be drawn on either side, so the real bonds are an average of both."),
+Q("What is the formal charge on nitrogen in NH₄⁺?",["+1","0","−1","+4"],"Formal charge = 5 valence − 0 lone-pair electrons − 4 bonds = +1."),
+Q("Which central atom has an expanded octet (more than 8 electrons)?",["S in SF₆","C in CH₄","N in NH₃","O in H₂O"],"Sulfur makes 6 bonds, 12 electrons. Period 3 and lower elements can exceed an octet.")]},
+
+{name:"Getting Into Shape",short:"VSEPR & molecular shape",round:2,q:[
+Q("VSEPR theory says electron groups around a central atom:",["Spread out as far apart as possible","Cluster close together","Always line up in a straight line","Orbit the nucleus in a ring"],"Electron pairs repel each other, so they spread out to minimize repulsion."),
+Q("What is the shape of CO₂?",["Linear","Bent","Trigonal planar","Tetrahedral"],"Two electron groups and no lone pairs on carbon give a 180° straight line."),
+Q("What is the shape of CH₄?",["Tetrahedral","Square planar","Trigonal pyramidal","Linear"],"Four bonding groups and no lone pairs point to the corners of a tetrahedron."),
+Q("What is the shape of NH₃?",["Trigonal pyramidal","Trigonal planar","Tetrahedral","Bent"],"Three bonds plus one lone pair: the atoms form a pyramid."),
+Q("What is the shape of H₂O?",["Bent","Linear","Trigonal pyramidal","Tetrahedral"],"Two bonds plus two lone pairs on oxygen bend the molecule."),
+Q("What is the bond angle in a tetrahedral molecule like CH₄?",["109.5°","90°","120°","180°"],"Four groups spread evenly in 3D meet at 109.5°."),
+Q("What is the shape of BF₃?",["Trigonal planar","Trigonal pyramidal","T-shaped","Tetrahedral"],"Boron has 3 bonding groups and no lone pairs, so the atoms sit flat at 120°."),
+Q("Why is water's H–O–H angle (about 104.5°) smaller than 109.5°?",["Lone pairs repel more strongly and squeeze the bonds together","The hydrogen atoms attract each other","Oxygen is a very small atom","Water has double bonds"],"Lone pairs take up more room than bonding pairs and push the bonds closer."),
+Q("What is the shape of SO₂?",["Bent","Linear","Trigonal planar","Tetrahedral"],"Sulfur has 2 bonding groups and 1 lone pair, so the molecule is bent (about 119°)."),
+Q("What is the shape of SF₆?",["Octahedral","Trigonal bipyramidal","Hexagonal planar","Tetrahedral"],"Six bonding groups and no lone pairs point to the corners of an octahedron at 90°."),
+Q("What is the shape of PCl₅?",["Trigonal bipyramidal","Octahedral","Square pyramidal","Pentagonal planar"],"Five groups, no lone pairs: three around the middle at 120°, two on the axis at 90°."),
+Q("Which molecule is nonpolar even though all its bonds are polar?",["CCl₄","NH₃","H₂O","CHCl₃"],"CCl₄ is a symmetrical tetrahedron, so its four bond dipoles cancel out.")]},
+
+{name:"Opposites Attract",short:"Intermolecular forces",round:2,q:[
+Q("Intermolecular forces are attractions:",["Between separate molecules","Between atoms inside one molecule","Inside the nucleus","Between electrons in one atom"],"Inter- means between; bonds inside a molecule are intramolecular."),
+Q("Which intermolecular force is present in ALL molecules?",["London dispersion forces","Hydrogen bonding","Dipole–dipole forces","Ionic bonds"],"Every electron cloud can form temporary dipoles, so dispersion forces are everywhere."),
+Q("Stronger intermolecular forces usually mean a:",["Higher boiling point","Lower boiling point","Lower melting point","Faster evaporation rate"],"More energy is needed to pull the molecules apart."),
+Q("Hydrogen bonding happens when hydrogen is bonded to:",["N, O or F","C, H or S","Any metal","Cl, Br or I"],"Only N, O and F are electronegative and small enough to make the strong H-bond."),
+Q("Which of these molecules can hydrogen bond?",["H₂O","CH₄","CO₂","H₂S"],"Only water has H bonded directly to N, O or F."),
+Q("Dipole–dipole forces act between:",["Polar molecules","Nonpolar molecules","Metal atoms","Noble gas atoms"],"The positive end of one polar molecule attracts the negative end of another."),
+Q("Why does water boil far higher than H₂S, a heavier molecule?",["Water molecules hydrogen bond","H₂S molecules are larger","Water is nonpolar","H₂S has ionic bonds"],"H-bonds between water molecules are much stronger than H₂S's dipole forces."),
+Q("Which halogen has the highest boiling point?",["I₂","F₂","Cl₂","Br₂"],"All are nonpolar, so only dispersion forces act, and these grow with more electrons. I₂ is largest."),
+Q("For small molecules of similar size, which IMF is usually strongest?",["Hydrogen bonding","Dipole–dipole forces","London dispersion forces","They are all equal"],"Hydrogen bonds are an especially strong kind of dipole attraction."),
+Q("Put these in order of increasing boiling point: CH₄, H₂O, HCl",["CH₄ < HCl < H₂O","H₂O < HCl < CH₄","HCl < CH₄ < H₂O","CH₄ < H₂O < HCl"],"CH₄ has dispersion only, HCl adds dipole–dipole, and H₂O hydrogen bonds."),
+Q("Ethanol (CH₃CH₂OH) dissolves in water, but hexane (C₆H₁₄) doesn't. Why?",["Ethanol can hydrogen bond with water; hexane is nonpolar","Hexane molecules are too heavy","Ethanol is an ionic compound","Hexane reacts with water"],"'Like dissolves like': ethanol's –OH group can hydrogen bond with water."),
+Q("Pentane and neopentane are both C₅H₁₂, but pentane boils higher. Why?",["Its long shape gives more surface contact for dispersion forces","Pentane can hydrogen bond","Pentane is ionic","Pentane has more electrons"],"Same electrons, different shape: long chains touch more, so dispersion forces are stronger.")]},
+
+{name:"Electron Sea Shanty",short:"Metallic bonding",round:2,q:[
+Q("In metallic bonding, the valence electrons are:",["Delocalized in a 'sea' shared by all the atoms","Transferred to a nonmetal","Shared between exactly two atoms","Locked onto their own atom"],"Metal atoms release their valence electrons into a shared, mobile sea."),
+Q("Metals conduct electricity well because:",["Their electrons are free to move","Their protons are free to move","They dissolve into ions","They are shiny"],"Mobile electrons carry charge through the metal."),
+Q("Metallic bonds form between:",["Metal atoms","Nonmetal atoms","A metal and a nonmetal","Noble gas atoms"],"Metal + nonmetal is ionic; nonmetal + nonmetal is covalent."),
+Q("Metals are malleable (can be hammered into sheets) because:",["Layers of atoms can slide past each other without breaking the bond","Metallic bonds are very weak","Their electrons are fixed in place","Metal atoms are soft"],"The electron sea moves with the ions, so the bonding holds as layers shift."),
+Q("Metallic bonding is the attraction between:",["Positive metal ions and delocalized electrons","Positive and negative ions","Two nuclei sharing an electron pair","Neighboring molecules"],"The cations sit in a sea of electrons that holds them all together."),
+Q("A metal's ability to be drawn into a wire is called:",["Ductility","Malleability","Luster","Conductivity"],"Ductile means pulled into wire; malleable means hammered into sheets."),
+Q("Why do ionic crystals shatter when hit, while metals bend?",["Shifting an ionic layer lines up like charges, which repel","Ionic crystals contain free electrons","Metals contain no ions","Ionic bonds are weaker than all metallic bonds"],"When ions shift, + meets + and the crystal splits. Metals have no fixed charge pattern to break."),
+Q("Why are metals shiny?",["Free electrons absorb and re-emit light at the surface","Their surfaces are always polished","Their nuclei glow","They contain mercury"],"The mobile electrons interact with light and send it back out, giving metals their luster."),
+Q("An alloy such as brass or steel is:",["A mixture of a metal with other elements","A pure element","An ionic compound","A covalent molecule"],"Brass is copper with zinc; steel is iron with carbon."),
+Q("Why does magnesium melt at a higher temperature than sodium?",["Mg²⁺ has more charge and adds 2 electrons to the sea, so bonding is stronger","Magnesium atoms are heavier","Sodium is a gas at room temperature","Magnesium forms covalent bonds"],"More charge and more delocalized electrons per atom mean stronger metallic bonding."),
+Q("Steel (iron with a little carbon) is harder than pure iron because:",["Carbon atoms in the gaps make the layers harder to slide","Carbon turns iron into an ionic compound","Carbon removes the electron sea","Carbon melts first and glues the iron"],"Small atoms wedged between the iron layers jam them, so the metal resists bending."),
+Q("A solid conducts electricity, is malleable and has a high melting point. Its bonding is most likely:",["Metallic","Ionic","Molecular covalent","London dispersion only"],"Ionic solids are brittle and don't conduct as solids; molecular solids melt low. Only metals fit.")]}
+];
+const FINALS=[
+{t:"Nuclear meets the periodic table",p:"Strontium-90 (atomic number 38) undergoes beta decay. What is the product, and what kind of element is it?",a:["Yttrium-90, a transition metal","Rubidium-90, an alkali metal","Strontium-89, an alkaline earth metal","Zirconium-90, a halogen"],e:"Beta decay turns a neutron into a proton: Z goes 38 → 39 (yttrium), mass stays 90. Yttrium is in group 3, a transition metal."},
+{t:"Trends meet naming",p:"Element X is in group 2 and element Y is in group 17, both in period 3. What compound do they form?",a:["MgCl₂, magnesium chloride","MgCl, magnesium chloride","Mg₂Cl, dimagnesium chloride","MgCl₂, magnesium dichloride"],e:"X is Mg (forms Mg²⁺) and Y is Cl (forms Cl⁻). Two Cl⁻ balance one Mg²⁺, and ionic names use no prefixes."},
+{t:"Lewis to shape to forces",p:"Draw the Lewis structure of PH₃. What are its shape, its polarity and its strongest intermolecular force?",a:["Trigonal pyramidal, polar, dipole–dipole","Trigonal planar, nonpolar, London dispersion","Trigonal pyramidal, polar, hydrogen bonding","Tetrahedral, nonpolar, London dispersion"],e:"P has 3 bonds and 1 lone pair, so it's a polar pyramid. H is bonded to P, not N, O or F, so there's no hydrogen bonding."},
+{t:"Building formaldehyde",p:"For formaldehyde, CH₂O, with carbon in the center: how many total valence electrons, what shape around carbon, and what bond between C and O?",a:["12 electrons, trigonal planar, double bond","12 electrons, tetrahedral, single bond","10 electrons, trigonal pyramidal, double bond","14 electrons, bent, triple bond"],e:"4 + 2(1) + 6 = 12. C=O plus two C–H bonds gives 3 electron groups and no lone pairs on C: trigonal planar."},
+{t:"Mystery isotopes",p:"An element is 60.0% atoms of mass 69.0 amu and 40.0% atoms of mass 71.0 amu. Use a periodic table: which element is it?",a:["Gallium","Zinc","Germanium","Copper"],e:"(0.600 × 69.0) + (0.400 × 71.0) = 41.4 + 28.4 = 69.8 amu, which matches gallium (69.72)."},
+{t:"Bonding meets boiling",p:"Put these in order of increasing melting point: CH₄, NaCl, H₂O",a:["CH₄ < H₂O < NaCl","NaCl < H₂O < CH₄","H₂O < CH₄ < NaCl","CH₄ < NaCl < H₂O"],e:"CH₄ has only dispersion forces, H₂O has hydrogen bonds, and NaCl is held by much stronger ionic bonds."},
+{t:"Models meet light",p:"A hydrogen electron falls from n = 3 to n = 2 and gives off red light. What happens if it falls from n = 4 to n = 2 instead?",a:["It gives off a higher-energy, shorter-wavelength photon (blue-green)","It gives off a lower-energy infrared photon","It absorbs a photon instead","It gives off the same red light"],e:"The 4 → 2 drop is bigger than 3 → 2, so the photon has more energy and a shorter wavelength."},
+{t:"Sig figs at scale",p:"A 2.70 × 10² g block of aluminum has a volume of 1.0 × 10² cm³. What is its density, with correct sig figs?",a:["2.7 g/cm³","2.70 g/cm³","27 g/cm³","0.37 g/cm³"],e:"270 ÷ 100 = 2.7. The volume has only 2 sig figs, so the answer gets 2: 2.7 g/cm³."}
+];
+CATS.forEach((c,ci)=>c.q.forEach((q,i)=>{q.id=ci+'-'+i;q.tier=Math.floor(i/3)+1;q.cat=ci;}));
+FINALS.forEach((f,i)=>{f.id='F'+i;f.c=true;});
+const R1=CATS.map((c,i)=>c.round===1?i:-1).filter(i=>i>=0);
+const R2=CATS.map((c,i)=>c.round===2?i:-1).filter(i=>i>=0);
+const COND={high:'Highest score wins',low:'Lowest score wins',zero:'Closest to zero wins'};
+
+/* ================= AUDIO ================= */
+const prefs={sound:true,music:true,vol:0.6};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('ug-audio')||'{}'));}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem('ug-audio',JSON.stringify(prefs));}catch(e){}};
+let ac=null,master=null,musicBus=null;
+const initAudio=()=>{
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(master);}
+    if(ac.state==='suspended')ac.resume();
+    applyVol();
+  }catch(e){ac=null;}
+};
+const applyVol=()=>{if(master)master.gain.value=prefs.sound?prefs.vol*0.55:0;};
+const live={};
+let practiceSfx=false;
+const sfx=(kind,fn,force)=>{
+  if(!ac)return; if(!prefs.sound&&!force)return;
+  const t=ac.currentTime;
+  if(live[kind]){try{live[kind].gain.cancelScheduledValues(t);live[kind].gain.setTargetAtTime(0,t,0.015);}catch(e){}}
+  const g=ac.createGain();g.connect(force&&!prefs.sound?ac.destination:master);if(force&&!prefs.sound)g.gain.value=0.3;
+  live[kind]=g;fn(g,t);
+};
+const tone=(g,t,f,d,type,v,f2)=>{
+  const o=ac.createOscillator(),e=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  e.gain.setValueAtTime(0.0001,t);e.gain.exponentialRampToValueAtTime(v||0.3,t+0.012);e.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(e);e.connect(g);o.start(t);o.stop(t+d+0.05);
+};
+const noise=(g,t,d,v,hp)=>{
+  const len=Math.max(1,Math.floor(ac.sampleRate*d)),b=ac.createBuffer(1,len,ac.sampleRate),ch=b.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp||1200;
+  const e=ac.createGain();e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  s.connect(f);f.connect(e);e.connect(g);s.start(t);s.stop(t+d);
+};
+const S={
+  tickSoft:()=>sfx('tick',(g,t)=>tone(g,t,520,0.06,'square',0.05)),
+  tickHard:()=>sfx('tick',(g,t)=>{tone(g,t,1180,0.05,'square',0.13);tone(g,t+0.13,1180,0.05,'square',0.13);}),
+  buzzer:()=>sfx('buzz',(g,t)=>{tone(g,t,140,0.75,'sawtooth',0.22);tone(g,t,148,0.75,'sawtooth',0.18);}),
+  lastChance:()=>sfx('last',(g,t)=>tone(g,t+0.5,700,0.22,'triangle',0.22,560)),
+  chime:(f)=>sfx('ans',(g,t)=>{[784,988,1319].forEach((n,i)=>tone(g,t+i*0.08,n,0.5,'sine',0.22));},f),
+  wrong:(f)=>sfx('ans',(g,t)=>{tone(g,t,110,0.45,'square',0.16);tone(g,t,104,0.45,'square',0.14);},f),
+  ptsUp:()=>sfx('pts',(g,t)=>{[392,523,659,784].forEach((n,i)=>tone(g,t+i*0.09,n,0.35,'triangle',0.22));}),
+  ptsDown:()=>sfx('pts',(g,t)=>{[659,523,415,262].forEach((n,i)=>tone(g,t+i*0.11,n,0.4,'triangle',0.22));}),
+  twist:()=>sfx('big',(g,t)=>{tone(g,t,90,1.4,'sine',0.5,38);noise(g,t,0.9,0.18,400);[220,262,311].forEach((n,i)=>tone(g,t+0.25+i*0.18,n,1.2,'sawtooth',0.07));tone(g,t+0.9,466,1.4,'triangle',0.18);}),
+  coin:()=>sfx('coin',(g,t)=>{let x=0;for(let i=0;i<26;i++){const d=0.035+i*0.0035;tone(g,t+x,i%2?2650:2050,0.03,'triangle',0.08);x+=d;}tone(g,t+x+0.05,1800,0.5,'sine',0.15);}),
+  fanfare:()=>sfx('big',(g,t)=>{const n=[[523,0,.14],[523,.16,.14],[523,.32,.14],[659,.48,.5],[587,1.0,.18],[659,1.2,.18],[784,1.4,.9]];n.forEach(([f,s,d])=>{tone(g,t+s,f,d,'triangle',0.24);tone(g,t+s,f/2,d,'sine',0.12);});}),
+  drumroll:()=>sfx('big',(g,t)=>{for(let i=0;i<44;i++)noise(g,t+i*0.04,0.05,0.04+i*0.004,800);tone(g,t+1.8,70,0.6,'sine',0.5,40);noise(g,t+1.8,0.5,0.3,300);})
+};
+/* original "thinking" bed: D dorian pulse, 100 bpm */
+let mus=null;
+const musicStart=()=>{
+  if(!ac||!prefs.sound||!prefs.music||mus)return;
+  musicBus.gain.cancelScheduledValues(ac.currentTime);musicBus.gain.setValueAtTime(0.0001,ac.currentTime);musicBus.gain.exponentialRampToValueAtTime(0.55,ac.currentTime+0.8);
+  const bass=[146.8,146.8,130.8,174.6],arp=[[293.7,349.2,440,523.3],[293.7,349.2,440,493.9],[261.6,329.6,392,493.9],[349.2,440,523.3,587.3]];
+  const step=0.3;let n=0,next=ac.currentTime+0.05;
+  mus={iv:setInterval(()=>{
+    while(next<ac.currentTime+0.25){
+      const bar=Math.floor(n/8)%4,s=n%8;
+      if(s===0||s===5)tone(musicBus,next,bass[bar],0.5,'triangle',0.22);
+      const ch=arp[bar],idx=[0,2,1,3,2,1,3,2][s];
+      tone(musicBus,next,ch[idx],0.22,'sine',0.09);
+      if(s%2===1)noise(musicBus,next,0.04,0.035,6000);
+      next+=step;n++;
+    }
+  },60)};
+};
+const musicDuck=()=>{if(mus&&ac)musicBus.gain.setTargetAtTime(0.14,ac.currentTime,0.2);};
+const musicStop=()=>{if(!mus)return;clearInterval(mus.iv);mus=null;if(ac){musicBus.gain.cancelScheduledValues(ac.currentTime);musicBus.gain.setTargetAtTime(0.0001,ac.currentTime,0.12);}};
+
+/* ================= TIMERS ================= */
+const timers=new Set();
+const runTimer=(sec,onTick,onEnd)=>{
+  const end=Date.now()+sec*1000;let last=null;
+  const h={stop(){clearInterval(h.iv);timers.delete(h);}};
+  const step=()=>{
+    const rem=Math.max(0,Math.ceil((end-Date.now())/1000-1e-6));
+    if(rem===last)return;last=rem;onTick(rem);
+    if(rem<=10&&rem>=6)S.tickSoft();else if(rem<=5&&rem>=1)S.tickHard();
+    if(rem===0){h.stop();S.buzzer();onEnd&&onEnd();}
+  };
+  h.iv=setInterval(step,100);timers.add(h);step();return h;
+};
+const later=(fn,ms)=>{const h={stop(){clearTimeout(h.t);timers.delete(h);}};h.t=setTimeout(()=>{timers.delete(h);fn();},ms);timers.add(h);return h;};
+const stopAll=()=>{[...timers].forEach(h=>h.stop());};
+
+/* ================= SESSION MEMORY (no repeats) ================= */
+const SEEN=new Set(),LAST={};
+const chooseFrom=(pool,key)=>{
+  const fresh=pool.filter(q=>!SEEN.has(q.id));
+  if(fresh.length)return pick(fresh);
+  const alt=pool.filter(q=>q.id!==LAST[key]);
+  return pick(alt.length?alt:pool);
+};
+const markSeen=(q,key)=>{SEEN.add(q.id);if(key)LAST[key]=q.id;};
+
+/* ================= SETUP ================= */
+const DEFNAMES=['Protons','Neutrons','Electrons','Isotopes','Cations','Anions','Catalysts'];
+const R1LBL='Round 1 · Matter & the atom',R2LBL='Round 2 · Trends & bonding';
+const SET={mode:'classic',n:4,names:DEFNAMES.slice(),classic:R1.slice()};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);window.scrollTo(0,0);};
+const renderSetup=()=>{
+  show('setup');
+  const catChips=CATS.map((c,i)=>`<button class="chip ${SET.classic.includes(i)?'on':''}" data-act="cpick" data-i="${i}">${esc(c.name)} <small>· ${esc(c.short)}</small></button>`).join('');
+  const lineup=`<div class="lineup">
+    <div><h3>${R1LBL}</h3><ul>${R1.map(i=>`<li>${esc(CATS[i].name)} <small>· ${esc(CATS[i].short)}</small></li>`).join('')}</ul></div>
+    <div><h3>${R2LBL}</h3><ul>${R2.map(i=>`<li>${esc(CATS[i].name)} <small>· ${esc(CATS[i].short)}</small></li>`).join('')}</ul></div>
+    <div><h3>Final Round</h3><ul><li>One wagered challenge drawn from ${FINALS.length} multi-step problems</li><li>Point values double in Round 2</li><li>The hidden win condition is revealed after Round 1</li></ul></div></div>`;
+  $('#setup').innerHTML=`
+  <header class="hero"><div class="wrap"><p class="ed">Chemistry · Fall Semester Exam Review</p><h1>The Unfair Game</h1>
+  <p class="sub">Lab safety to metallic bonding: ${CATS.length*12} board questions across ${CATS.length} categories, plus ${FINALS.length} Final challenges. Keep a periodic table handy.</p></div></header>
+  <section class="wrap setupgrid">
+    <div class="panel"><h2>Pick a mode</h2><div class="modes">
+      <button class="mode ${SET.mode==='classic'?'on':''}" data-act="mode" data-m="classic"><b>Classic</b><span>One board, up to 6 categories. The twist lands somewhere in the middle.</span></button>
+      <button class="mode ${SET.mode==='champ'?'on':''}" data-act="mode" data-m="champ"><b>Championship</b><span>Round 1, Round 2 at double stakes, then a wagered Final.</span></button>
+      <button class="mode" data-act="practice"><b>Practice</b><span>One student, no timers. Study on your own, phone friendly.</span></button>
+    </div></div>
+    <div class="panel"><h2>Teams</h2>
+      <div class="stepper"><button class="btn sm" data-act="teams" data-d="-1" aria-label="Fewer teams">−</button><span class="n">${SET.n}</span><button class="btn sm" data-act="teams" data-d="1" aria-label="More teams">+</button><span class="note" style="margin:0">2 to 7 teams</span></div>
+      <div class="names">${Array.from({length:SET.n},(_,i)=>`<input id="tn${i}" data-name="${i}" value="${esc(SET.names[i]||'')}" maxlength="24" aria-label="Team ${i+1} name">`).join('')}</div>
+    </div>
+    <div class="panel wide">${SET.mode==='classic'
+      ?`<h2>Categories for this board</h2><div class="chips">${catChips}</div><p class="note">${SET.classic.length} of 6 picked. Defaults to the Round 1 set (matter and the atom); swap in Round 2 topics for trends, naming, shapes and forces.</p>`
+      :`<h2>Championship lineup</h2>${lineup}`}</div>
+    <div class="startrow"><button class="btn gold big" data-act="start">Start game</button><button class="btn ghost" data-act="practice">Study on my own</button></div>
+  </section>`;
+};
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.name!=null)SET.names[+t.dataset.name]=t.value;
+  if(t.dataset.team!=null&&G){G.teams[+t.dataset.team].name=t.value||('Team '+(+t.dataset.team+1));SET.names[+t.dataset.team]=t.value;}
+  if(t.id==='vol'){prefs.vol=+t.value;applyVol();savePrefs();}
+});
+
+/* ================= GAME ================= */
+let G=null,QS=null;
+const ACT={};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b.dataset,b);});
+ACT.mode=d=>{SET.mode=d.m;renderSetup();};
+ACT.teams=d=>{SET.n=Math.max(2,Math.min(7,SET.n+ +d.d));renderSetup();};
+ACT.cpick=d=>{const i=+d.i,k=SET.classic.indexOf(i);if(k>=0){if(SET.classic.length>1)SET.classic.splice(k,1);}else if(SET.classic.length<6)SET.classic.push(i);SET.classic.sort((a,b)=>a-b);renderSetup();};
+ACT.start=()=>{initAudio();newGame();};
+
+const gfn=s=>G.cond==='high'?s:G.cond==='low'?-s:-Math.abs(s);
+const RANGES=[[3,5],[5,8],[8,10],[10,12]];
+const drawVal=(tier,round)=>{const[lo,hi]=RANGES[tier-1].map(x=>x*(round===2?2:1));return(lo+rnd(hi-lo+1))*(Math.random()<.5?-1:1);};
+
+const newGame=()=>{
+  const names=Array.from({length:SET.n},(_,i)=>(SET.names[i]||'').trim()||('Team '+(i+1)));
+  SET.names=names.concat(SET.names.slice(SET.n));
+  G={mode:SET.mode,teams:names.map(n=>({name:n,score:0,correct:0})),turn:rnd(names.length),cond:pick(['high','low','zero']),
+     twistFired:false,round:1,rounds:SET.mode==='champ'?[R1,R2]:[SET.classic.slice()],answered:0,over:false,stage:'board'};
+  buildBoard();
+  if(G.mode==='classic'){const tot=G.board.length*4,lo=Math.ceil(tot*.35),hi=Math.floor(tot*.65);G.twistAt=lo+rnd(hi-lo+1);}
+  show('game');renderGame();
+};
+const buildBoard=()=>{
+  const cats=G.rounds[G.round-1];
+  G.board=cats.map(ci=>[1,2,3,4].map(tier=>{
+    const pool=CATS[ci].q.filter(q=>q.tier===tier),q=chooseFrom(pool,ci+'-'+tier),order=shuffle([0,1,2,3]);
+    return{ci,tier,q,order,correct:order.indexOf(0),val:drawVal(tier,G.round),done:false};
+  }));
+};
+const renderGame=()=>{renderTop();renderScores();if(G.stage==='board')renderBoard();};
+const renderTop=()=>{
+  $('#rchip').textContent=G.mode==='classic'?'Classic':G.stage==='final'?'Final Round':'Round '+G.round;
+  $('#sndBtn').classList.toggle('off',!prefs.sound);$('#musBtn').classList.toggle('off',!prefs.music);$('#vol').value=prefs.vol;
+  $('#banner').innerHTML=G.twistFired?`<div class="banner">Win condition: <span class="disp">${COND[G.cond]}</span></div>`:'';
+};
+const renderScores=(bump)=>{
+  $('#scores').innerHTML=G.teams.map((t,i)=>`<div class="team ${i===G.turn&&!G.over&&G.stage==='board'?'turn':''} ${bump===i?'bump':''}">
+    <input class="tname" data-team="${i}" value="${esc(t.name)}" maxlength="24" aria-label="Team name">
+    <div class="sc">${fmt(t.score)||'0'}</div>
+    <div class="meta"><span>${t.correct} correct</span>${i===G.turn&&!G.over&&G.stage==='board'?'<span class="up">Up now</span>':''}</div></div>`).join('');
+};
+const renderBoard=()=>{
+  const b=G.board,r2=G.mode==='champ'&&G.round===2;
+  let h=`<div class="boardwrap"><div class="board ${r2?'r2':''}" style="--cols:${b.length}">`;
+  h+=b.map(col=>`<div class="cathead">${esc(CATS[col[0].ci].name)}</div>`).join('');
+  for(let t=0;t<4;t++)h+=b.map((col,c)=>{const s=col[t];return`<button class="tile" data-act="open" data-c="${c}" data-t="${t}" ${s.done?'disabled':''} aria-label="${esc(CATS[s.ci].name)} level ${t+1}">${s.done?'':t+1}${r2&&!s.done?`<span class="sign ${s.val>0?'p':'m'}">${s.val>0?'+':'−'}</span>`:''}</button>`;}).join('');
+  $('#stage').innerHTML=h+'</div></div>';
+};
+const nm=i=>esc(G.teams[i].name);
+
+/* ---------- board question ---------- */
+ACT.open=d=>{
+  initAudio();
+  const tile=G.board[+d.c][+d.t];if(tile.done)return;
+  markSeen(tile.q,tile.ci+'-'+tile.tier);
+  QS={tile,attempted:new Set(),current:G.turn,phase:'read',wrong:new Set(),left:5,msg:''};
+  $('#qmodal').hidden=false;renderQ();
+  QS.read=runReadAloud();
+};
+const runReadAloud=()=>{
+  const end=Date.now()+5000;
+  const h={stop(){clearInterval(h.iv);timers.delete(h);}};
+  h.iv=setInterval(()=>{const rem=Math.ceil((end-Date.now())/1000);if(QS.phase!=='read'){h.stop();return;}
+    if(rem<=0){h.stop();startAttempt(QS.tile.q.c?60:20);}else if(rem!==QS.left){QS.left=rem;updClock();}},100);
+  timers.add(h);return h;
+};
+const startAttempt=sec=>{
+  QS.phase='timing';QS.left=sec;renderQ();
+  QS.timer=runTimer(sec,rem=>{QS.left=rem;updClock();},()=>{
+    QS.phase='grace';S.lastChance();QS.msg='Time! Last chance to lock in an answer…';renderQ();
+    QS.grace=later(()=>{if(QS&&QS.phase==='grace')judge(null);},2000);
+  });
+};
+const updClock=()=>{const el=$('#qclock');if(!el)return;
+  if(QS.phase==='read'){el.textContent=QS.left;el.className='clock read';}
+  else{el.textContent=QS.phase==='grace'?'0':QS.left;el.className='clock'+(QS.left<=5?' low':'');}};
+const answerable=()=>QS&&['read','timing','grace'].includes(QS.phase);
+ACT.ans=d=>{if(!answerable())return;const i=+d.i;if(QS.wrong.has(i))return;judge(i);};
+const judge=i=>{
+  stopAll();const team=QS.current,tile=QS.tile;QS.attempted.add(team);
+  if(i===tile.correct){S.chime();QS.phase='pick';QS.right=i;QS.winner=team;G.teams[team].correct++;renderScores();renderQ();return;}
+  S.wrong();if(i!=null)QS.wrong.add(i);
+  QS.msg=i==null?`Time's up for ${nm(team)}.`:`${nm(team)} answered ${LT[i]}. Not it.`;
+  const n=G.teams.length;let nx=-1;
+  for(let k=1;k<n;k++){const c=(team+k)%n;if(!QS.attempted.has(c)){nx=c;break;}}
+  if(nx<0){noOne();return;}
+  QS.stealer=nx;QS.phase='steal';renderQ();
+};
+ACT.steal=()=>{if(!QS||QS.phase!=='steal')return;QS.current=QS.stealer;QS.msg='';startAttempt(10);};
+ACT.stop=()=>{if(!QS||QS.phase!=='steal')return;noOne();};
+const noOne=()=>{
+  stopAll();QS.phase='noone';
+  const v=QS.tile.val;
+  if(G.mode==='champ'&&G.round===2){
+    let best=Infinity,c=[];
+    G.teams.forEach((t,i)=>{const s=G.teams.map(x=>x.score);s[i]+=v;const g=s.map(gfn),sp=Math.max(...g)-Math.min(...g);if(sp<best){best=sp;c=[i];}else if(sp===best)c.push(i);});
+    QS.auto=pick(c);QS.why='the team that keeps the race closest';
+  }else{QS.auto=rnd(G.teams.length);QS.why='a randomly selected team';}
+  renderQ();
+};
+ACT.give=d=>{if(!QS||QS.phase!=='pick')return;award(+d.i);};
+ACT.revealAuto=()=>{if(!QS||QS.phase!=='noone')return;award(QS.auto);};
+const award=r=>{
+  const v=QS.tile.val;G.teams[r].score+=v;v>0?S.ptsUp():S.ptsDown();
+  QS.phase='done';QS.to=r;renderScores(r);renderQ();
+};
+ACT.closeQ=()=>{
+  if(!QS||QS.phase!=='done')return;
+  QS.tile.done=true;G.answered++;G.turn=(G.turn+1)%G.teams.length;QS=null;
+  $('#qmodal').hidden=true;renderGame();progress();
+};
+const renderQ=()=>{
+  const{tile}=QS,q=tile.q,r2=G.mode==='champ'&&G.round===2;
+  const showRight=QS.right!=null||QS.phase==='noone'||(QS.phase==='done'&&QS.right==null);
+  const ch=tile.order.map((oi,k)=>{
+    let cls='ch';if(QS.wrong.has(k))cls+=' wrong';if(showRight&&k===tile.correct)cls+=' right';
+    return`<button class="${cls}" data-act="ans" data-i="${k}" ${answerable()&&!QS.wrong.has(k)?'':'disabled'}><span class="lt">${LT[k]}</span><span>${esc(q.a[oi])}</span></button>`;}).join('');
+  let foot='';
+  const ph=QS.phase;
+  if(ph==='read'||ph==='timing'||ph==='grace'){
+    const isSteal=QS.attempted.size>0;
+    foot=`<div><p class="who">${isSteal?'Steal':'Answering'}: <b>${nm(QS.current)}</b></p>${ph==='read'?'<p class="msg">Read the question aloud. The clock starts on its own.</p>':''}${QS.msg?`<p class="msg bad">${QS.msg}</p>`:''}</div><div class="clock" id="qclock"></div>`;
+  }else if(ph==='steal'){
+    foot=`<div><p class="msg bad">${QS.msg}</p><p class="who">Next up to steal: <b>${nm(QS.stealer)}</b></p></div>
+      <div class="acts"><button class="btn gold big" data-act="steal">Steal: ${nm(QS.stealer)}</button><button class="btn ghost" data-act="stop">Stop — No One Got It</button></div>`;
+  }else if(ph==='pick'){
+    foot=`<div style="width:100%"><p class="msg good">Correct! ${nm(QS.winner)} got it.</p>
+      <div class="pick"><h3>Who gets the points?</h3>${r2?`<p class="msg" style="margin-bottom:10px">This tile is <b style="color:${tile.val>0?'var(--good)':'var(--bad)'}">${tile.val>0?'positive (+)':'negative (−)'}</b>. The size stays hidden.</p>`:'<p class="msg" style="margin-bottom:10px">Decide before you see the value. It could be good or bad.</p>'}
+      <div class="acts">${G.teams.map((t,i)=>`<button class="btn ${i===QS.winner?'gold':''}" data-act="give" data-i="${i}">${nm(i)}${i===QS.winner?' (keep)':''}</button>`).join('')}</div></div></div>`;
+  }else if(ph==='noone'){
+    foot=`<div style="width:100%"><p class="msg bad">${QS.msg?QS.msg+' ':''}No one got it. The correct answer is ${LT[tile.correct]}.</p>
+      <p class="expl">${esc(q.e)}</p>
+      <p class="who" style="margin-top:12px">The points go to ${QS.why}: <b>${nm(QS.auto)}</b></p>
+      <div class="acts" style="margin-top:10px"><button class="btn gold big" data-act="revealAuto">Reveal the points</button></div></div>`;
+  }else if(ph==='done'){
+    const v=tile.val;
+    foot=`<div style="width:100%"><p class="expl">${esc(q.e)}</p>
+      <div class="pts"><span class="big ${v>0?'p':'m'}">${fmt(v)}</span><span class="who">to <b>${nm(QS.to)}</b></span><span style="margin-left:auto"><button class="btn gold big" data-act="closeQ">Back to the board</button></span></div></div>`;
+  }
+  $('#qmodal').innerHTML=`<div class="qpanel ${r2?'r2':''}" role="dialog" aria-label="Question">
+    <div class="qhead"><span class="cat">${esc(CATS[tile.ci].name)}</span><span class="tag">Level ${tile.tier}</span>${r2?`<span class="tag" style="color:${tile.val>0?'#7ff0ad':'#ff98a3'}">${tile.val>0?'+ tile':'− tile'}</span>`:''}${q.c?'<span class="tag calc">Calculation · 60 s</span>':''}</div>
+    <div class="prompt">${esc(q.p)}</div><div class="choices">${ch}</div><div class="qfoot">${foot}</div></div>`;
+  updClock();
+};
+
+/* ---------- flow between questions ---------- */
+const cleared=()=>G.board.every(c=>c.every(t=>t.done));
+const progress=()=>{
+  const done=cleared();
+  if(G.mode==='classic'){
+    if(!G.twistFired&&G.answered>=G.twistAt){twist(false,()=>{done?boardCleared():hideOv();});return;}
+    if(done)boardCleared();
+  }else if(done){
+    if(G.round===1)stageCard('Round 1 complete','Round 1',`<p>Scores are locked in. Now for the twist…</p>`,null,()=>twist(true));
+    else goFinal();
+  }
+};
+const ov=h=>{const o=$('#ov');o.innerHTML=h;o.hidden=false;};
+const hideOv=()=>{$('#ov').hidden=true;$('#ov').innerHTML='';};
+const stageCard=(title,kick,body,btn,auto)=>{
+  ov(`<div class="stagecard"><p class="kick">${kick}</p><h2>${title}</h2>${body||''}${btn?`<div class="center" style="margin-top:20px">${btn}</div>`:''}</div>`);
+  if(auto)later(auto,2200);
+};
+let afterTwist=null;
+const twist=(champ,then)=>{
+  afterTwist=then||null;G.twistChamp=champ;
+  ov(`<div class="stagecard"><p class="kick">The twist</p><h2>How do you win?</h2><div class="mystery">?</div><p>The win condition was locked in secretly at the start of the game.</p><div class="center" style="margin-top:18px"><button class="btn gold big" data-act="revealTwist">Reveal it</button></div></div>`);
+};
+ACT.revealTwist=()=>{
+  G.twistFired=true;S.twist();renderTop();
+  const champ=G.twistChamp;
+  const changes=champ?`<div class="changes">
+    <div><b>Double stakes</b>Level 1 ±6–10 · Level 2 ±10–16 · Level 3 ±16–20 · Level 4 ±20–24</div>
+    <div><b>Signs are showing</b>Every tile shows green + or red −. The size stays hidden until points are given.</div>
+    <div><b>No more random misses</b>A missed question goes to whichever team keeps the race closest.</div>
+    <div><b>Then the Final</b>One wagered question. Bet up to the cap, pick a sign, and hope.</div></div>`:'<p>Every keep-or-give decision from here on should play to this.</p>';
+  ov(`<div class="stagecard"><p class="kick">The twist</p><div class="cond">${COND[G.cond]}</div>${changes}<div class="center" style="margin-top:12px">
+    <button class="btn gold big" data-act="${champ?'startR2':'afterTwist'}">${champ?'Start Round 2':'Back to the game'}</button></div></div>`);
+};
+ACT.afterTwist=()=>{const f=afterTwist;afterTwist=null;if(f)f();else hideOv();};
+ACT.startR2=()=>{hideOv();G.round=2;buildBoard();renderGame();};
+const boardCleared=()=>stageCard('Board cleared!','That’s every question','',null,()=>showWinner(false));
+
+/* ---------- final round ---------- */
+const goFinal=()=>{
+  G.stage='final';
+  const f=chooseFrom(FINALS,'final');markSeen(f,'final');
+  G.F={q:f,order:shuffle([0,1,2,3]),cap:Math.max(30,...G.teams.map(t=>Math.abs(t.score))),rows:G.teams.map(()=>({w:'',r:null,s:null}))};
+  G.F.correct=G.F.order.indexOf(0);
+  renderGame();finalTopic();
+};
+const finalTopic=()=>{
+  const F=G.F;
+  $('#stage').innerHTML=`<section class="final"><div class="panel fcard"><p class="kick">Final Round</p><div class="topic">${esc(F.q.t)}</div>
+  <div class="cap">Wager cap: ${F.cap} points</div>
+  <div class="steps"><div><b>1 · Wager</b>Write a wager from 0 to ${F.cap} on your whiteboard. Nothing goes in the computer yet.</div>
+  <div><b>2 · Answer</b>When the question appears, write your letter and a + or − on the same board.</div>
+  <div><b>3 · Score</b>Right: your sign is applied to your wager. Wrong: a coin flip picks the sign for you.</div></div>
+  <button class="btn gold big" data-act="finalQ">Wagers are in. Show the question</button></div></section>`;
+};
+ACT.finalQ=()=>{
+  const F=G.F;initAudio();
+  $('#stage').innerHTML=`<section class="final"><div class="qpanel" style="margin:0 auto"><div class="qhead"><span class="cat">Final Round</span><span class="tag">${esc(F.q.t)}</span></div>
+  <div class="prompt">${esc(F.q.p)}</div><div class="choices">${F.order.map((oi,k)=>`<div class="ch static"><span class="lt">${LT[k]}</span><span>${esc(F.q.a[oi])}</span></div>`).join('')}</div>
+  <div class="qfoot"><p class="who">Write your <b>letter</b> and a <b>+ or −</b>.</p><div class="acts"><div class="clock" id="fclock">60</div><button class="btn red" data-act="timesUp">Time's up</button></div></div></div></section>`;
+  musicStart();
+  F.timer=runTimer(60,rem=>{const el=$('#fclock');if(el){el.textContent=rem;el.className='clock'+(rem<=5?' low':'');}if(rem===10)musicDuck();},()=>{musicStop();later(finalResults,900);});
+};
+ACT.timesUp=()=>{if(G.F.timer)G.F.timer.stop();musicStop();finalResults();};
+const finalResults=()=>{
+  const F=G.F;if(F.shown)return;F.shown=true;
+  $('#stage').innerHTML=`<section class="final"><div class="qpanel" style="margin:0 auto"><div class="qhead"><span class="cat">Final Round · Results</span><span class="tag">Cap ${F.cap}</span></div>
+  <div class="prompt" style="font-size:clamp(18px,2vw,24px)">${esc(F.q.p)}</div>
+  <div class="choices">${F.order.map((oi,k)=>`<div class="ch static ${k===F.correct?'right':''}"><span class="lt">${LT[k]}</span><span>${esc(F.q.a[oi])}</span></div>`).join('')}</div>
+  <p class="expl">${esc(F.q.e)}</p><div id="frows" style="margin-top:14px"></div><p class="errs" id="ferr"></p>
+  <div class="acts" style="margin-top:12px"><button class="btn gold big" id="fapply" data-act="finalApply">Flip coins & apply scores</button></div></div></section>`;
+  renderFrows();
+};
+const renderFrows=()=>{
+  const F=G.F;
+  $('#frows').innerHTML=F.rows.map((r,i)=>`<div class="frow"><b class="tn">${nm(i)}</b>
+    <input type="number" min="0" max="${F.cap}" inputmode="numeric" id="fw${i}" data-fw="${i}" value="${esc(r.w)}" placeholder="Wager" aria-label="${nm(i)} wager">
+    <span class="seg"><button class="r ${r.r===true?'on':''}" data-act="fset" data-i="${i}" data-k="r" data-v="1">Right</button><button class="w ${r.r===false?'on':''}" data-act="fset" data-i="${i}" data-k="r" data-v="0">Wrong</button></span>
+    <span class="seg"><button class="s ${r.s===1?'on':''}" data-act="fset" data-i="${i}" data-k="s" data-v="1" aria-label="plus">+</button><button class="s ${r.s===-1?'on':''}" data-act="fset" data-i="${i}" data-k="s" data-v="-1" aria-label="minus">−</button></span>
+    <span class="out" id="fo${i}">${r.out||''}</span></div>`).join('');
+};
+document.addEventListener('input',e=>{if(e.target.dataset.fw!=null&&G&&G.F)G.F.rows[+e.target.dataset.fw].w=e.target.value;});
+ACT.fset=d=>{const r=G.F.rows[+d.i];if(G.F.applied)return;if(d.k==='r')r.r=d.v==='1';else r.s=+d.v;renderFrows();};
+ACT.finalApply=()=>{
+  const F=G.F;if(F.applied)return;const errs=[];
+  F.rows.forEach((r,i)=>{const w=r.w===''?NaN:+r.w;const p=[];
+    if(!Number.isFinite(w)||w<0||Math.floor(w)!==w)p.push('wager missing');else if(w>F.cap)p.push('wager over the cap');
+    if(r.r==null)p.push('not marked right/wrong');if(r.r===true&&r.s==null)p.push('missing + or −');
+    if(p.length)errs.push(`${G.teams[i].name}: ${p.join(', ')}`);});
+  if(errs.length){$('#ferr').textContent='Check these first — '+errs.join(' · ');return;}
+  $('#ferr').textContent='';F.applied=true;$('#fapply').disabled=true;
+  const wrong=F.rows.map((r,i)=>r.r?null:i).filter(i=>i!=null);
+  wrong.forEach(i=>{$('#fo'+i).innerHTML='<span class="coin spin">?</span>';});
+  if(wrong.length)S.coin();
+  later(()=>{
+    F.rows.forEach((r,i)=>{
+      if(!r.r)r.s=Math.random()<.5?1:-1;else G.teams[i].correct++;
+      const delta=r.s*+r.w;G.teams[i].score+=delta;
+      r.out=(r.r?'':`<span class="coin">${r.s>0?'+':'−'}</span> `)+`<span style="color:${delta>=0?'var(--good)':'var(--bad)'}">${fmt(delta)||'0'}</span>`;
+    });
+    renderFrows();renderScores();S.ptsUp();
+    later(()=>showWinner(false),3200);
+  },wrong.length?2000:300);
+};
+
+/* ---------- winner, ties, showdown ---------- */
+ACT.endEarly=(d,b)=>{
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Click again to end';later(()=>{b.classList.remove('arm');b.textContent='End game early';},3000);return;}
+  b.classList.remove('arm');b.textContent='End game early';showWinner(true);
+};
+const standings=(hi)=>{
+  const order=G.teams.map((t,i)=>i).sort((a,b)=>gfn(G.teams[b].score)-gfn(G.teams[a].score));
+  return`<div class="scroll"><table class="stand"><thead><tr><th>Team</th><th>Score</th><th>Correct answers</th></tr></thead><tbody>${order.map(i=>`<tr class="${hi.includes(i)?'win':''}"><td>${nm(i)}</td><td class="n">${fmt(G.teams[i].score)||'0'}</td><td class="n">${G.teams[i].correct}</td></tr>`).join('')}</tbody></table></div>`;
+};
+const endBtns=`<div class="center" style="margin-top:8px"><button class="btn gold" data-act="again">New game, same teams</button><button class="btn" data-act="change">Change teams</button><button class="btn ghost" data-act="practice">Study on my own</button></div>`;
+const showWinner=early=>{
+  stopAll();musicStop();$('#qmodal').hidden=true;QS=null;G.over=true;renderGame();
+  const best=Math.max(...G.teams.map(t=>gfn(t.score)));const w=G.teams.map((t,i)=>gfn(t.score)===best?i:-1).filter(i=>i>=0);
+  const note=G.twistFired?'':`<p class="msg" style="color:var(--gold2)">The twist never got revealed in time. The secret condition was locked in from the start.</p>`;
+  G.tied=w;
+  if(w.length===1){S.fanfare();winnerCard(w,`${early?'Game ended early. ':''}`,note);}
+  else{S.drumroll();
+    ov(`<div class="stagecard"><p class="kick">${early?'Game ended early · ':''}${COND[G.cond]}</p>${note}<h2>It's a tie!</h2><p>${w.map(nm).join(' and ')} are level.</p>
+    <div class="center" style="margin:16px 0"><button class="btn gold big" data-act="showdown">Sudden-death showdown</button><button class="btn big" data-act="mostCorrect">Most correct answers</button></div>${standings(w)}${endBtns}</div>`);}
+};
+const winnerCard=(w,pre,note)=>{
+  ov(`<div class="stagecard"><p class="kick">${pre}${COND[G.cond]}</p>${note||''}<h2>${w.length===1?nm(w[0])+' wins!':'Shared win!'}</h2>${w.length>1?`<p>${w.map(nm).join(' and ')} share the title.</p>`:''}${standings(w)}${endBtns}</div>`);
+};
+ACT.mostCorrect=()=>byCorrect(G.tied,'Tie broken by most correct answers. ');
+const byCorrect=(ids,pre)=>{const m=Math.max(...ids.map(i=>G.teams[i].correct));const w=ids.filter(i=>G.teams[i].correct===m);
+  if(w.length===1)S.fanfare();winnerCard(w,pre+(w.length>1?'Still tied on correct answers. ':''),'');};
+let SD=null;
+const sdPick=()=>{
+  for(const tier of[4,3]){const pool=[];CATS.forEach(c=>c.q.forEach(q=>{if(q.tier===tier&&!SEEN.has(q.id))pool.push(q);}));if(pool.length)return pick(pool);}
+  return null;
+};
+ACT.showdown=()=>{SD={ids:G.tied.slice()};sdNext();};
+const sdNext=()=>{
+  stopAll();const q=sdPick();
+  if(!q){byCorrect(SD.ids,'No fresh showdown questions left, so it goes to most correct answers. ');return;}
+  markSeen(q,q.cat+'-'+q.tier);SD.q=q;SD.order=shuffle([0,1,2,3]);SD.correct=SD.order.indexOf(0);SD.revealed=false;SD.marks={};
+  sdRender();
+  SD.timer=runTimer(30,rem=>{const el=$('#sdclock');if(el){el.textContent=rem;el.className='clock'+(rem<=5?' low':'');}},()=>{});
+};
+const sdRender=()=>{
+  const q=SD.q;
+  ov(`<div class="qpanel"><div class="qhead"><span class="cat">Sudden-death showdown</span><span class="tag">${SD.ids.map(nm).join(' vs ')}</span><span class="tag">${esc(CATS[q.cat].name)} · Level ${q.tier}</span></div>
+  <div class="prompt">${esc(q.p)}</div><div class="choices">${SD.order.map((oi,k)=>`<div class="ch static ${SD.revealed&&k===SD.correct?'right':''}"><span class="lt">${LT[k]}</span><span>${esc(q.a[oi])}</span></div>`).join('')}</div>
+  ${SD.revealed?`<p class="expl">${esc(q.e)}</p><div style="margin-top:12px">${SD.ids.map(i=>`<div class="frow" style="grid-template-columns:minmax(0,1fr) auto"><b>${nm(i)}</b><span class="seg"><button class="r ${SD.marks[i]===true?'on':''}" data-act="sdm" data-i="${i}" data-v="1">Right</button><button class="w ${SD.marks[i]===false?'on':''}" data-act="sdm" data-i="${i}" data-v="0">Wrong</button></span></div>`).join('')}</div>`:''}
+  <div class="qfoot"><p class="who">${SD.revealed?'Mark each team, then resolve.':'Teams write their letter.'}</p><div class="acts">
+  ${SD.revealed?`<button class="btn gold" data-act="sdResolve" ${SD.ids.every(i=>SD.marks[i]!=null)?'':'disabled'}>Resolve</button>`:`<div class="clock" id="sdclock">30</div><button class="btn gold" data-act="sdReveal">Reveal answer</button>`}
+  <button class="btn ghost" data-act="sdCorrect">Use correct answers</button></div></div></div>`);
+};
+ACT.sdReveal=()=>{stopAll();SD.revealed=true;sdRender();};
+ACT.sdm=d=>{SD.marks[+d.i]=d.v==='1';sdRender();};
+ACT.sdCorrect=()=>{stopAll();byCorrect(SD.ids,'Showdown called; decided by most correct answers. ');};
+ACT.sdResolve=()=>{
+  const right=SD.ids.filter(i=>SD.marks[i]);
+  if(right.length===1){S.fanfare();winnerCard(right,'Won the sudden-death showdown. ','');return;}
+  if(right.length>0&&right.length<SD.ids.length)SD.ids=right;
+  sdNext();
+};
+ACT.again=()=>{hideOv();newGame();};
+ACT.change=()=>{hideOv();stopAll();G=null;renderSetup();};
+
+/* ---------- top bar ---------- */
+ACT.toggleSound=()=>{initAudio();prefs.sound=!prefs.sound;applyVol();if(!prefs.sound)musicStop();savePrefs();renderTop();};
+ACT.toggleMusic=()=>{prefs.music=!prefs.music;if(!prefs.music)musicStop();savePrefs();renderTop();};
+
+/* ================= PRACTICE ================= */
+const P={cats:new Set(CATS.map((c,i)=>i)),finals:true,levels:new Set([1,2,3,4]),shuf:true,list:[],i:0,score:0,missed:[],answered:false};
+const pPool=()=>{const l=[];CATS.forEach((c,ci)=>{if(P.cats.has(ci))c.q.forEach(q=>{if(P.levels.has(q.tier))l.push(q);});});if(P.finals)FINALS.forEach(f=>l.push(f));return l;};
+ACT.practice=()=>{hideOv();stopAll();musicStop();$('#qmodal').hidden=true;renderPick();};
+const renderPick=()=>{
+  show('practice');
+  const chip=i=>`<button class="chip ${P.cats.has(i)?'on':''}" data-act="pcat" data-i="${i}">${esc(CATS[i].name)} <small>· ${esc(CATS[i].short)}</small></button>`;
+  $('#practice').innerHTML=`<div class="wrap pwrap" style="padding-block:24px 48px">
+  <div class="top" style="padding:0 0 12px"><div class="brand">Study on my own</div><button class="btn sm ghost" data-act="pback">Back to game setup</button></div>
+  <div class="panel">
+  <div class="pgroup"><h3>${R1LBL}</h3><div class="chips">${R1.map(chip).join('')}</div></div>
+  <div class="pgroup"><h3>${R2LBL}</h3><div class="chips">${R2.map(chip).join('')}</div></div>
+  <div class="pgroup"><h3>Challenge</h3><div class="chips"><button class="chip ${P.finals?'on':''}" data-act="pfin">Final challenge questions <small>· mixed topics</small></button></div></div>
+  <div class="pgroup"><h3>Levels</h3><div class="chips">${[1,2,3,4].map(l=>`<button class="chip ${P.levels.has(l)?'on':''}" data-act="plev" data-l="${l}">Level ${l}</button>`).join('')}</div></div>
+  <div class="prow"><button class="btn sm" data-act="pall">Select all</button><button class="btn sm" data-act="pclear">Clear</button>
+  <label class="toggle"><input type="checkbox" id="pshuf" ${P.shuf?'checked':''}> Shuffle</label>
+  <label class="toggle"><input type="checkbox" id="psnd" ${practiceSfx?'checked':''}> Chimes</label></div>
+  <div class="prow"><span class="count">${pPool().length} questions match</span><button class="btn gold big" data-act="pstart" ${pPool().length?'':'disabled'}>Start</button></div>
+  </div></div>`;
+};
+document.addEventListener('change',e=>{if(e.target.id==='pshuf')P.shuf=e.target.checked;if(e.target.id==='psnd'){practiceSfx=e.target.checked;if(practiceSfx)initAudio();}});
+ACT.pcat=d=>{const i=+d.i;P.cats.has(i)?P.cats.delete(i):P.cats.add(i);renderPick();};
+ACT.pfin=()=>{P.finals=!P.finals;renderPick();};
+ACT.plev=d=>{const l=+d.l;P.levels.has(l)?P.levels.delete(l):P.levels.add(l);renderPick();};
+ACT.pall=()=>{CATS.forEach((c,i)=>P.cats.add(i));P.finals=true;P.levels=new Set([1,2,3,4]);renderPick();};
+ACT.pclear=()=>{P.cats.clear();P.finals=false;renderPick();};
+ACT.pback=()=>renderSetup();
+const pBegin=list=>{P.list=(P.shuf?shuffle(list):list).map(q=>({q,order:shuffle([0,1,2,3])}));P.i=0;P.score=0;P.missed=[];P.answered=false;renderPQ();};
+ACT.pstart=()=>pBegin(pPool());
+const renderPQ=()=>{
+  const it=P.list[P.i],q=it.q,c=it.order.indexOf(0),tag=q.cat!=null?`${esc(CATS[q.cat].name)} · Level ${q.tier}`:`Final challenge · ${esc(q.t)}`;
+  $('#practice').innerHTML=`<div class="wrap pwrap pq" style="padding-block:20px 48px">
+  <div class="top" style="padding:0 0 10px"><div class="brand">Study on my own</div><button class="btn sm ghost" data-act="practice">Pick new topics</button></div>
+  <div class="bar"><i style="width:${(P.i+(P.answered?1:0))/P.list.length*100}%"></i></div>
+  <p class="note" style="margin:8px 0 14px">Question ${P.i+1} of ${P.list.length} · Score ${P.score}</p>
+  <div class="qpanel"><div class="qhead"><span class="tag">${tag}</span></div><div class="prompt">${esc(q.p)}</div>
+  <div class="choices">${it.order.map((oi,k)=>{let cls='ch';if(P.answered){if(k===c)cls+=' right';else if(k===P.picked)cls+=' wrong';}
+    return`<button class="${cls}" data-act="pans" data-i="${k}" ${P.answered?'disabled':''}><span class="lt">${LT[k]}</span><span>${esc(q.a[oi])}</span></button>`;}).join('')}</div>
+  ${P.answered?`<p class="msg ${P.picked===c?'good':'bad'}" style="margin-top:14px">${P.picked===c?'Correct!':'Not quite. The answer is '+LT[c]+'.'}</p><p class="expl">${esc(q.e)}</p>
+  <div class="acts" style="margin-top:14px"><button class="btn gold" data-act="pnext" id="pnext">${P.i+1<P.list.length?'Next question':'See results'}</button><span class="note" style="margin:0">Enter for next</span></div>`:'<p class="note">Tap an answer, or press A–D / 1–4.</p>'}
+  </div></div>`;
+};
+ACT.pans=d=>{
+  if(P.answered)return;const it=P.list[P.i],c=it.order.indexOf(0);P.picked=+d.i;P.answered=true;
+  if(P.picked===c){P.score++;if(practiceSfx)S.chime(true);}else{P.missed.push(it.q);if(practiceSfx)S.wrong(true);}
+  renderPQ();
+};
+ACT.pnext=()=>{if(!P.answered)return;P.i++;P.answered=false;if(P.i>=P.list.length)pResults();else renderPQ();};
+const pResults=()=>{
+  const n=P.list.length,pct=Math.round(P.score/n*100);
+  $('#practice').innerHTML=`<div class="wrap pwrap" style="padding-block:24px 48px"><div class="panel">
+  <h2 style="font-size:clamp(32px,6vw,52px);color:var(--gold)">${P.score} / ${n}</h2><p class="msg" style="font-size:22px;margin:6px 0 16px">${pct}% correct</p>
+  ${P.missed.length?`<h3 style="font-size:18px;color:var(--gold2);margin-bottom:8px">Review these</h3><ol class="missed">${P.missed.map(q=>`<li>${esc(q.p)}<br><small>Answer: <b style="color:#7ff0ad">${esc(q.a[0])}</b> · ${esc(q.e)}</small></li>`).join('')}</ol>`:'<p class="msg good">Perfect run. Nothing to review.</p>'}
+  <div class="acts" style="margin-top:16px">${P.missed.length?'<button class="btn gold" data-act="pretry">Retry the ones I missed</button>':''}<button class="btn" data-act="practice">Pick new topics</button><button class="btn ghost" data-act="pback">Back to game setup</button></div></div></div>`;
+  P.list=[];
+};
+ACT.pretry=()=>pBegin(P.missed.slice());
+document.addEventListener('keydown',e=>{
+  if($('#practice').hidden||!P.list.length)return;
+  if(e.target.tagName==='INPUT')return;
+  const k=e.key.toUpperCase();let i='ABCD'.indexOf(k);if(i<0)i='1234'.indexOf(k);
+  if(i>=0&&!P.answered){ACT.pans({i:String(i)});e.preventDefault();}
+  else if(e.key==='Enter'&&P.answered){ACT.pnext();e.preventDefault();}
+});
+
+/* ================= BOOT ================= */
+const start=data=>{
+  if(data&&Array.isArray(data.names)){SET.names=data.names.concat(DEFNAMES.slice(data.names.length));if(data.n)SET.n=data.n;if(data.mode)SET.mode=data.mode;}
+  $('#vol').value=prefs.vol;renderSetup();
+};
+window.claude?.hot?.snapshot?.(()=>({names:SET.names.slice(0,7),n:SET.n,mode:SET.mode}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
